@@ -1,0 +1,30 @@
+name: Deploy NGINX Deployment to k3s
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on:
+      group: jeen-runner
+      labels: [self-hosted, Linux, X64]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG_B64" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Deploy NGINX Deployment
+        run: |
+          kubectl apply -f k8s/manifest/nginx-deployment.yaml
+          kubectl rollout status deployment/nginx-deployment --timeout=120s
+          kubectl get deployment nginx-deployment -o wide
+          kubectl get pods -l app=nginx -o wide
