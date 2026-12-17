@@ -24,7 +24,7 @@ jobs:
 
       - name: Deploy NGINX Deployment
         run: |
-          kubectl apply -f k8s/manifest/nginx-deployment.yaml
-          kubectl rollout status deployment/nginx-deployment --timeout=120s
+          kubectl apply -f k8s/manifest/deploy.yaml
+          kubectl rollout status deployment/deploy.yaml --timeout=120s
           kubectl get deployment nginx-deployment -o wide
           kubectl get pods -l app=nginx -o wide
